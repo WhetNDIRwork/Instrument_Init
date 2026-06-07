@@ -1,0 +1,73 @@
+Scratch_MCP4725-6-6-26
+// ***************************************************************
+const int greenPin = 37;
+const int redPin   = 33;
+const int bluePin  = 36;
+long x,y;
+long tperiod = 2000;     // period between 4725 writes
+                        // delay - msec or delayMicroseconds with max value 16383
+int16_t dacOut;         // 16 bit integer                    
+
+void setup() {
+  // put your setup code here, to run once:
+  Serial.begin( 9600 );
+  while (!Serial) {};
+  Wire.begin();           // init Wire I2C library treating Teensy as controller
+  Wire.setClock(400000);  // set I2C xfer speeds at 400 kHz - fast mode as each 
+                          // write commands place 0's in high order bits.  These
+                          // instruct 4725 to use the fast mode - 400kHz freq. see
+                          // TABLE 6-2: of 4725 datasheet
+  Serial.println( "I2C connection test ");
+  pinMode(redPin, OUTPUT);    // setup RGB LED
+  pinMode(greenPin, OUTPUT);
+  pinMode(bluePin, OUTPUT);
+  digitalWrite(greenPin, LOW);
+  digitalWrite(redPin, LOW);
+  digitalWrite(bluePin, LOW);
+  delay ( 2000 );
+  dacOut = 255;
+  x=0;
+}
+
+void blinkRGBLED (int selected, int dTime) {
+  digitalWrite(selected,HIGH);
+  delay(dTime);
+  digitalWrite(selected,LOW);
+}
+
+void loop() {
+  dacOut = 1020;
+  Serial.print( dacOut & 0xf00);
+  Serial.print("  ");
+  Serial.print( (dacOut >> 8) & 0xf);
+  Serial.print("  ");
+  Serial.print (dacOut & 0xff);
+  Serial.println( "   MCP4725 init testing  ");
+  // blinkRGBLED(redPin,250);
+  // blinkRGBLED(bluePin,250);
+  blinkRGBLED(greenPin,500);
+
+  Wire.beginTransmission( MCP4725_Addr );
+  Wire.write( (dacOut >> 8) & 0xf );
+  Wire.write( dacOut & 0xff );
+  Wire.endTransmission( true );
+  blinkRGBLED(redPin,100);
+  
+  delay(tperiod);
+
+  dacOut= 2048;
+  Serial.print( dacOut & 0xf00);
+  Serial.print("  ");
+  Serial.print( (dacOut >> 8) & 0xf);
+  Serial.print("  ");
+  Serial.print (dacOut & 0xff);
+  Serial.print("  ");
+  Wire.beginTransmission( MCP4725_Addr );
+  Wire.write( (dacOut >> 8) & 0xf );
+  Wire.write( dacOut & 0xff );
+  Wire.endTransmission( true );
+  blinkRGBLED(bluePin,100);
+
+  delay(tperiod);
+
+return;
